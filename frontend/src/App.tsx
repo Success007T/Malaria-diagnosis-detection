@@ -25,10 +25,11 @@ const SYMPTOMS: { key: keyof PatientData; label: string }[] = [
 ];
 
 type Step = "demographics" | "symptoms" | "result";
+type FormState = Omit<PatientData, "age"> & { age: number | string };
 
 //  Main
 export default function App() {
-  const [form, setForm] = useState<PatientData>({
+  const [form, setForm] = useState<FormState>({
     age: 25,
     sex: 1,
     fever: 0,
@@ -49,16 +50,31 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [step, setStep] = useState<Step>("demographics");
   const [shakeSymptoms, setShakeSymptoms] = useState(false);
+  const [ageError, setAgeError] = useState("");
 
   const symptomCount = SYMPTOMS.reduce(
     (n, s) => n + (form[s.key] as number),
     0,
   );
 
-  const handleChange = (key: keyof PatientData, value: number) =>
+  const handleChange = (key: keyof FormState, value: number | string) => {
+    if (key === "age") setAgeError("");
     setForm((prev) => ({ ...prev, [key]: value }));
+  };
 
-  const goToSymptoms = () => setStep("symptoms");
+  const goToSymptoms = () => {
+    const ageValue = typeof form.age === "string" ? form.age.trim() : form.age;
+    const age = ageValue === "" ? Number.NaN : Number(ageValue);
+
+    if (!Number.isInteger(age) || age < 1 || age > 120) {
+      setAgeError("Enter a whole-number age between 1 and 120.");
+      return;
+    }
+
+    setAgeError("");
+    setForm((prev) => ({ ...prev, age }));
+    setStep("symptoms");
+  };
 
   const handleSubmit = async () => {
     if (symptomCount === 0) {
@@ -69,7 +85,7 @@ export default function App() {
     setLoading(true);
     setResult(null);
     try {
-      const res = await predictMalaria(form);
+      const res = await predictMalaria({ ...form, age: Number(form.age) });
       setResult(res);
       setStep("result");
     } catch {
@@ -262,6 +278,7 @@ export default function App() {
               setLocation={setLocation}
               goToSymptoms={goToSymptoms}
               pageVariants={pageVariants}
+              ageError={ageError}
             ></Page1>
           )}
 
@@ -302,11 +319,10 @@ export default function App() {
                             symptomCount >= 4
                               ? "rgba(194,65,12,0.1)"
                               : "rgba(217,119,6,0.1)",
-                          border: `1px solid ${
-                            symptomCount >= 4
+                          border: `1px solid ${symptomCount >= 4
                               ? "rgba(194,65,12,0.2)"
                               : "rgba(217,119,6,0.2)"
-                          }`,
+                            }`,
                           padding: "0.2rem 0.65rem",
                           borderRadius: 999,
                         }}
@@ -437,9 +453,9 @@ export default function App() {
                   whileHover={
                     !loading
                       ? {
-                          scale: 1.015,
-                          boxShadow: "0 8px 28px rgba(249,115,22,0.38)",
-                        }
+                        scale: 1.015,
+                        boxShadow: "0 8px 28px rgba(249,115,22,0.38)",
+                      }
                       : {}
                   }
                   whileTap={!loading ? { scale: 0.985 } : {}}
@@ -588,7 +604,7 @@ export default function App() {
                           color: positive ? "#f97316" : "#16a34a",
                         },
                         {
-                          label: form.age <= 18 ? "Pediatric" : "Adult",
+                          label: Number(form.age) <= 18 ? "Pediatric" : "Adult",
                           color: "#78716c",
                         },
                         {
