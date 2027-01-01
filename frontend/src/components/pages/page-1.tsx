@@ -1,15 +1,10 @@
 import Card from "../card";
-import { motion } from "framer-motion";
+import { motion } from "motion/react";
 import SectionLabel from "../SectionLabel";
 
 type Page1Props = {
-<<<<<<< HEAD
-  form: any;
-  handleChange: any;
-=======
   form: { age: number | string; sex: number };
   handleChange: (key: "age" | "sex", value: number | string) => void;
->>>>>>> frontend
   location: any;
   setLocation: any;
   goToSymptoms: any;
@@ -24,12 +19,8 @@ export default function Page1({
   setLocation,
   goToSymptoms,
   pageVariants,
-<<<<<<< HEAD
-}: Readonly<Page1Props>) {
-=======
   ageError,
 }: Page1Props) {
->>>>>>> frontend
   return (
     <motion.div
       key="demographics"

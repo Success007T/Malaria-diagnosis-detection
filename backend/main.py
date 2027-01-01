@@ -15,15 +15,10 @@ app = FastAPI(title="Malaria Diagnosis API")
 # CORS (allow frontend access)
 app.add_middleware(
     CORSMiddleware,
-<<<<<<< HEAD
-    allow_origin_regex=r"https://.*\.vercel\.app",
-    allow_credentials=True,
-=======
     allow_origins=[
         "https://malaria-diagnosis-detection.vercel.app",
         "http://localhost:5173",
     ],
->>>>>>> frontend
     allow_methods=["*"],
     allow_headers=["*"],
 )
