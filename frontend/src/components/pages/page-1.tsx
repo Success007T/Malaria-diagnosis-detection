@@ -3,12 +3,18 @@ import { motion } from "framer-motion";
 import SectionLabel from "../SectionLabel";
 
 type Page1Props = {
+<<<<<<< HEAD
   form: any;
   handleChange: any;
+=======
+  form: { age: number | string; sex: number };
+  handleChange: (key: "age" | "sex", value: number | string) => void;
+>>>>>>> frontend
   location: any;
   setLocation: any;
   goToSymptoms: any;
   pageVariants: any;
+  ageError: string;
 };
 
 export default function Page1({
@@ -18,7 +24,12 @@ export default function Page1({
   setLocation,
   goToSymptoms,
   pageVariants,
+<<<<<<< HEAD
 }: Readonly<Page1Props>) {
+=======
+  ageError,
+}: Page1Props) {
+>>>>>>> frontend
   return (
     <motion.div
       key="demographics"
@@ -54,10 +65,20 @@ export default function Page1({
               min={1}
               max={120}
               value={form.age}
-              onChange={(e) => handleChange("age", Number(e.target.value))}
+              onChange={(e) =>
+                handleChange(
+                  "age",
+                  e.target.value === "" ? "" : Number(e.target.value),
+                )
+              }
               className="field-input"
               required
             />
+            {ageError && (
+              <p role="alert" style={{ color: "#b91c1c", marginTop: "0.35rem" }}>
+                {ageError}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="sex-select"

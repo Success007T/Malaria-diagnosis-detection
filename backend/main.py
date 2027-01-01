@@ -1,18 +1,29 @@
+import logging
+import os
+
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, StrictInt
 import joblib
 import numpy as np
-import os
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+logger = logging.getLogger(__name__)
 
 app = FastAPI(title="Malaria Diagnosis API")
 
 # CORS (allow frontend access)
 app.add_middleware(
     CORSMiddleware,
+<<<<<<< HEAD
     allow_origin_regex=r"https://.*\.vercel\.app",
     allow_credentials=True,
+=======
+    allow_origins=[
+        "https://malaria-diagnosis-detection.vercel.app",
+        "http://localhost:5173",
+    ],
+>>>>>>> frontend
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -34,7 +45,7 @@ load_model()
 
 # Input validation (better)
 class PatientData(BaseModel):
-    age: int = Field(..., ge=0, le=120)
+    age: StrictInt = Field(..., ge=1, le=120)
     sex: int = Field(..., ge=0, le=1)
     fever: int = Field(..., ge=0, le=1)
     headache: int = Field(..., ge=0, le=1)
@@ -69,10 +80,10 @@ def predict(data: PatientData):
         fever_vomiting = data.fever * data.vomiting
 
         age_group = (
-            0 if data.age <= 5 else
-            2 if data.age <= 18 else
-            1 if data.age <= 50 else
-            3
+            1 if data.age <= 5 else
+            3 if data.age <= 18 else
+            0 if data.age <= 50 else
+            2
         )
 
         # Final vector
@@ -94,5 +105,6 @@ def predict(data: PatientData):
             }
         }
 
-    except Exception as e:
-        raise HTTPException(status_code=500, detail=str(e))
+    except Exception:
+        logger.exception("Prediction failed")
+        raise HTTPException(status_code=500, detail="Prediction failed")

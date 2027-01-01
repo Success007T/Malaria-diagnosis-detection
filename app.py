@@ -528,10 +528,10 @@ st.markdown(f"""
 # Derived features
 # ─────────────────────────────────────────────
 def get_age_group(a):
-    if a <= 5:    return 0
-    elif a <= 18: return 2
-    elif a <= 50: return 1
-    else:         return 3
+    if a <= 5:    return 1
+    elif a <= 18: return 3
+    elif a <= 50: return 0
+    else:         return 2
 
 sex_encoded    = 0 if sex == "Female" else 1
 fever_headache = symptoms["Fever"] * symptoms["Headache"]
